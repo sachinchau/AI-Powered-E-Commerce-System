@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Parsed Resume</h2>
+    <a href="{{ url_for('main.upload') }}" class="btn btn-outline-primary btn-sm">Upload Another</a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white"><h5 class="mb-0">Contact Info</h5></div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ resume.name or 'Not detected' }}</p>
+                <p><strong>Email:</strong> {{ resume.email or 'Not detected' }}</p>
+                <p><strong>Phone:</strong> {{ resume.phone or 'Not detected' }}</p>
+                <p class="mb-0"><strong>File:</strong> {{ resume.filename }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white"><h5 class="mb-0">Predicted Role</h5></div>
+            <div class="card-body text-center d-flex flex-column justify-content-center">
+                <h3 class="text-success">{{ resume.predicted_role }}</h3>
+                <div class="progress mt-2" style="height: 8px;">
+                    <div class="progress-bar bg-success" style="width: {{ (resume.role_confidence * 100)|round }}%"></div>
+                </div>
+                <small class="text-muted">{{ (resume.role_confidence * 100)|round(1) }}% confidence</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-info text-white"><h5 class="mb-0">Skills ({{ resume.skills_list()|length }})</h5></div>
+            <div class="card-body">
+                {% for skill in resume.skills_list() %}
+                    <span class="badge bg-light text-dark border me-1 mb-1">{{ skill }}</span>
+                {% else %}
+                    <p class="text-muted mb-0">No skills detected</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0">Education</h5></div>
+            <ul class="list-group list-group-flush">
+                {% for item in resume.education_list() %}<li class="list-group-item">{{ item }}</li>
+                {% else %}<li class="list-group-item text-muted">No education entries detected</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0">Experience</h5></div>
+            <ul class="list-group list-group-flush">
+                {% for item in resume.experience_list() %}<li class="list-group-item">{{ item }}</li>
+                {% else %}<li class="list-group-item text-muted">No experience entries detected</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

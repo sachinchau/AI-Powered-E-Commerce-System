@@ -1,0 +1,298 @@
+"""
+Seed the database with sample clothing products.
+Run: python seed_data.py
+"""
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
+from app import create_app
+from models.models import db, Product
+
+
+PRODUCTS = [
+    # T-Shirts
+    {
+        "name": "Classic Cotton Crew Neck Tee",
+        "description": "Premium 100% organic cotton crew neck t-shirt. Soft, breathable fabric perfect for everyday wear. Features reinforced stitching and a relaxed fit.",
+        "price": 899,
+        "category": "T-Shirts",
+        "image_url": "/static/images/tshirt1.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "Navy Blue",
+        "tags": "casual,cotton,everyday,basic,crew neck",
+        "rating": 4.5,
+        "num_reviews": 128,
+    },
+    {
+        "name": "Graphic Print Street Tee",
+        "description": "Bold urban graphic print t-shirt made from premium jersey cotton. Eye-catching design with a modern streetwear aesthetic.",
+        "price": 1299,
+        "category": "T-Shirts",
+        "image_url": "/static/images/tshirt2.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "Black",
+        "tags": "streetwear,graphic,urban,trendy,print",
+        "rating": 4.3,
+        "num_reviews": 85,
+    },
+    {
+        "name": "V-Neck Slim Fit Tee",
+        "description": "Sleek V-neck t-shirt with a slim, tailored fit. Made from a cotton-elastane blend for comfort and flexibility.",
+        "price": 799,
+        "category": "T-Shirts",
+        "image_url": "/static/images/tshirt3.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "male",
+        "color": "White",
+        "tags": "slim fit,v-neck,formal casual,modern,clean",
+        "rating": 4.2,
+        "num_reviews": 64,
+    },
+    {
+        "name": "Oversized Drop Shoulder Tee",
+        "description": "Trendy oversized t-shirt with dropped shoulders for a relaxed, contemporary look. Perfect for layering or solo wear.",
+        "price": 1099,
+        "category": "T-Shirts",
+        "image_url": "/static/images/tshirt4.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "Sage Green",
+        "tags": "oversized,trendy,relaxed,drop shoulder,modern",
+        "rating": 4.6,
+        "num_reviews": 92,
+    },
+    # Jeans
+    {
+        "name": "Classic Straight Fit Denim Jeans",
+        "description": "Timeless straight-fit jeans crafted from heavyweight indigo denim. Features a classic five-pocket design and durable construction.",
+        "price": 2499,
+        "category": "Jeans",
+        "image_url": "/static/images/jeans1.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "male",
+        "color": "Indigo",
+        "tags": "classic,straight fit,denim,indigo,casual",
+        "rating": 4.4,
+        "num_reviews": 156,
+    },
+    {
+        "name": "Slim Tapered Stretch Jeans",
+        "description": "Modern slim tapered jeans with stretch technology for maximum comfort. Perfect blend of style and function.",
+        "price": 2799,
+        "category": "Jeans",
+        "image_url": "/static/images/jeans2.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "male",
+        "color": "Dark Wash",
+        "tags": "slim,tapered,stretch,modern,comfortable",
+        "rating": 4.7,
+        "num_reviews": 201,
+    },
+    {
+        "name": "High-Waist Skinny Jeans",
+        "description": "Figure-flattering high-waist skinny jeans with super stretch denim. Provides a sleek silhouette with all-day comfort.",
+        "price": 2999,
+        "category": "Jeans",
+        "image_url": "/static/images/jeans3.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "female",
+        "color": "Black",
+        "tags": "high waist,skinny,stretch,women,slim",
+        "rating": 4.5,
+        "num_reviews": 178,
+    },
+    {
+        "name": "Relaxed Boyfriend Jeans",
+        "description": "Easy-going boyfriend jeans with a relaxed fit and soft washed denim. Effortlessly cool and comfortable for casual days.",
+        "price": 2299,
+        "category": "Jeans",
+        "image_url": "/static/images/jeans4.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "female",
+        "color": "Light Blue",
+        "tags": "boyfriend,relaxed,casual,washed,comfortable",
+        "rating": 4.3,
+        "num_reviews": 89,
+    },
+    # Jackets
+    {
+        "name": "Classic Leather Biker Jacket",
+        "description": "Iconic leather biker jacket with asymmetric zip closure. Crafted from genuine leather with quilted shoulder panels and multiple pockets.",
+        "price": 7999,
+        "category": "Jackets",
+        "image_url": "/static/images/jacket1.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "male",
+        "color": "Black",
+        "tags": "leather,biker,classic,premium,winter",
+        "rating": 4.8,
+        "num_reviews": 245,
+    },
+    {
+        "name": "Quilted Puffer Jacket",
+        "description": "Warm quilted puffer jacket with synthetic insulation. Lightweight yet incredibly warm, perfect for cold weather.",
+        "price": 4999,
+        "category": "Jackets",
+        "image_url": "/static/images/jacket2.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "Olive",
+        "tags": "puffer,warm,winter,quilted,insulated",
+        "rating": 4.6,
+        "num_reviews": 167,
+    },
+    {
+        "name": "Denim Trucker Jacket",
+        "description": "Classic denim trucker jacket with a vintage wash finish. Versatile layering piece with button closure and chest pockets.",
+        "price": 3499,
+        "category": "Jackets",
+        "image_url": "/static/images/jacket3.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "Medium Wash",
+        "tags": "denim,trucker,vintage,casual,layers",
+        "rating": 4.4,
+        "num_reviews": 112,
+    },
+    {
+        "name": "Windbreaker Sport Jacket",
+        "description": "Lightweight windbreaker jacket with water-resistant coating. Features reflective details and zippered pockets for active wear.",
+        "price": 2999,
+        "category": "Jackets",
+        "image_url": "/static/images/jacket4.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "Electric Blue",
+        "tags": "windbreaker,sport,lightweight,active,rain",
+        "rating": 4.2,
+        "num_reviews": 78,
+    },
+    # Dresses
+    {
+        "name": "Floral Midi Wrap Dress",
+        "description": "Elegant floral print midi wrap dress with flowy silhouette. Features adjustable waist tie and flattering V-neckline.",
+        "price": 3499,
+        "category": "Dresses",
+        "image_url": "/static/images/dress1.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "female",
+        "color": "Floral Pink",
+        "tags": "floral,midi,wrap,elegant,feminine",
+        "rating": 4.7,
+        "num_reviews": 134,
+    },
+    {
+        "name": "Little Black Cocktail Dress",
+        "description": "Timeless little black dress with bodycon fit. Perfect for cocktail parties and evening events with subtle shimmer details.",
+        "price": 4999,
+        "category": "Dresses",
+        "image_url": "/static/images/dress2.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "female",
+        "color": "Black",
+        "tags": "cocktail,evening,black,elegant,party",
+        "rating": 4.8,
+        "num_reviews": 210,
+    },
+    {
+        "name": "Casual Summer Maxi Dress",
+        "description": "Breezy summer maxi dress in lightweight cotton. Features spaghetti straps and a flowing skirt perfect for warm days.",
+        "price": 2799,
+        "category": "Dresses",
+        "image_url": "/static/images/dress3.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "female",
+        "color": "Coral",
+        "tags": "maxi,summer,casual,cotton,beach",
+        "rating": 4.4,
+        "num_reviews": 98,
+    },
+    {
+        "name": "Shirt Dress with Belt",
+        "description": "Smart-casual shirt dress with removable belt. Made from premium cotton with button-down front and collar detail.",
+        "price": 3299,
+        "category": "Dresses",
+        "image_url": "/static/images/dress4.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "female",
+        "color": "Khaki",
+        "tags": "shirt dress,smart casual,belted,office,versatile",
+        "rating": 4.3,
+        "num_reviews": 67,
+    },
+    # Shoes
+    {
+        "name": "Classic White Leather Sneakers",
+        "description": "Minimalist white leather sneakers with cushioned insole. Clean design that pairs with everything from jeans to chinos.",
+        "price": 3999,
+        "category": "Shoes",
+        "image_url": "/static/images/shoes1.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "White",
+        "tags": "sneakers,leather,minimal,classic,everyday",
+        "rating": 4.6,
+        "num_reviews": 312,
+    },
+    {
+        "name": "Running Performance Shoes",
+        "description": "High-performance running shoes with responsive cushioning and breathable mesh upper. Engineered for comfort and speed.",
+        "price": 5999,
+        "category": "Shoes",
+        "image_url": "/static/images/shoes2.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "unisex",
+        "color": "Neon Green",
+        "tags": "running,performance,sport,mesh,comfortable",
+        "rating": 4.7,
+        "num_reviews": 189,
+    },
+    {
+        "name": "Chelsea Suede Boots",
+        "description": "Premium suede Chelsea boots with elastic side panels. Elegant and versatile, perfect for both casual and semi-formal occasions.",
+        "price": 6499,
+        "category": "Shoes",
+        "image_url": "/static/images/shoes3.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "male",
+        "color": "Tan",
+        "tags": "boots,chelsea,suede,premium,formal",
+        "rating": 4.5,
+        "num_reviews": 145,
+    },
+    {
+        "name": "Platform Canvas Sneakers",
+        "description": "Trendy platform canvas sneakers with thick rubber sole. Bold style statement with comfortable all-day wear.",
+        "price": 2999,
+        "category": "Shoes",
+        "image_url": "/static/images/shoes4.jpg",
+        "sizes_available": "S,M,L,XL",
+        "gender": "female",
+        "color": "Pink",
+        "tags": "platform,canvas,trendy,bold,statement",
+        "rating": 4.4,
+        "num_reviews": 76,
+    },
+]
+
+
+def seed():
+    app = create_app()
+    with app.app_context():
+        # Clear existing products
+        Product.query.delete()
+        db.session.commit()
+
+        for p in PRODUCTS:
+            product = Product(**p)
+            db.session.add(product)
+
+        db.session.commit()
+        print(f"Seeded {len(PRODUCTS)} products successfully!")
+
+
+if __name__ == "__main__":
+    seed()

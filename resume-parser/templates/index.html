@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero text-center py-5 mb-4">
+    <div class="hero-icon mb-3"><i class="bi bi-robot"></i></div>
+    <h1 class="display-5 fw-bold">AI Resume Parser</h1>
+    <p class="lead text-muted col-lg-8 mx-auto">Upload a PDF resume and extract contact info, skills, education, experience, and a predicted job role.</p>
+    <a href="{{ url_for('main.upload') }}" class="btn btn-primary btn-lg mt-2"><i class="bi bi-cloud-upload me-2"></i>Upload Resume</a>
+</section>
+{% if recent %}
+<section>
+    <h3 class="mb-3">Recent Parses</h3>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Role</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+                {% for r in recent %}
+                <tr>
+                    <td>{{ r.name or '—' }}</td>
+                    <td>{{ r.email or '—' }}</td>
+                    <td><span class="badge bg-primary">{{ r.predicted_role }}</span></td>
+                    <td>{{ r.created_at.strftime('%b %d, %Y') }}</td>
+                    <td><a href="{{ url_for('main.result', resume_id=r.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

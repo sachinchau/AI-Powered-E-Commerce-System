@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 2rem;">
+    <h1 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 2rem;">
+        <i class="bi bi-bag" style="color: var(--primary-light);"></i> Shopping Cart
+    </h1>
+
+    {% if items %}
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            {% for item in items %}
+            <div class="cart-item fade-in-up" style="animation-delay: {{ loop.index * 0.1 }}s;">
+                {% if item.product.image_url %}
+                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="cart-item-image"
+                     onerror="this.src=''; this.style.background='linear-gradient(135deg, var(--bg-surface), var(--bg-card))'; this.style.display='flex'; this.style.alignItems='center'; this.style.justifyContent='center';">
+                {% else %}
+                <div class="cart-item-image product-image-placeholder" style="display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-bag-heart"></i>
+                </div>
+                {% endif %}
+
+                <div class="cart-item-details">
+                    <div class="cart-item-name">
+                        <a href="{{ url_for('products.product_detail', product_id=item.product.id) }}" style="color: var(--text-primary); text-decoration: none;">
+                            {{ item.product.name }}
+                        </a>
+                    </div>
+                    <div class="cart-item-meta">
+                        Size: {{ item.size }} · {{ item.product.color }}
+                    </div>
+
+                    <!-- Quantity controls -->
+                    <div class="d-flex align-items-center gap-3 mt-2">
+                        <form method="POST" action="{{ url_for('cart.update_cart', item_id=item.id) }}" class="d-inline">
+                            <div class="quantity-control">
+                                <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="quantity-btn">−</button>
+                                <span class="quantity-display">{{ item.quantity }}</span>
+                                <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="quantity-btn">+</button>
+                            </div>
+                        </form>
+
+                        <form method="POST" action="{{ url_for('cart.remove_from_cart', item_id=item.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm" style="color: var(--danger); background: none; border: none;">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="cart-item-price">
+                    ₹{{ "%.0f"|format(item.product.price * item.quantity) }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="col-lg-4">
+            <div class="cart-summary fade-in-up">
+                <h4 class="cart-summary-title">Order Summary</h4>
+
+                {% for item in items %}
+                <div class="cart-summary-row">
+                    <span>{{ item.product.name[:25] }}{% if item.product.name|length > 25 %}...{% endif %} × {{ item.quantity }}</span>
+                    <span>₹{{ "%.0f"|format(item.product.price * item.quantity) }}</span>
+                </div>
+                {% endfor %}
+
+                <div class="cart-summary-row">
+                    <span>Shipping</span>
+                    <span style="color: var(--success);">Free</span>
+                </div>
+
+                <div class="cart-summary-total">
+                    <span>Total</span>
+                    <span>₹{{ "%.0f"|format(total) }}</span>
+                </div>
+
+                <a href="{{ url_for('cart.checkout') }}" class="btn btn-primary-gradient w-100 mt-3">
+                    <i class="bi bi-credit-card"></i> Proceed to Checkout
+                </a>
+
+                <a href="{{ url_for('products.catalog') }}" class="btn btn-outline-glass w-100 mt-2">
+                    <i class="bi bi-arrow-left"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-bag"></i>
+        <h3>Your cart is empty</h3>
+        <p>Discover products and add them to your cart</p>
+        <a href="{{ url_for('products.catalog') }}" class="btn btn-primary-gradient mt-3">
+            <i class="bi bi-grid"></i> Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
